@@ -42,7 +42,7 @@ jobs:
           KS: ${{ secrets.KEYSTORE_B64 }}
         run: |
           if [ -z "$KS" ]; then echo "::error::Missing secret KEYSTORE_B64"; exit 1; fi
-          echo "$KS" | base64 -d > android/app/tripplanner.keystore
+          echo "$KS" | tr -d ' \r\n\t' | base64 -di > android/app/tripplanner.keystore
       - name: Build APK
         working-directory: android
         run: |
