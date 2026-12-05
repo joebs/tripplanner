@@ -42,7 +42,8 @@ jobs:
           KS: ${{ secrets.KEYSTORE_B64 }}
         run: |
           if [ -z "$KS" ]; then echo "::error::Missing secret KEYSTORE_B64"; exit 1; fi
-          echo "$KS" | tr -d ' \r\n\t' | base64 -di > android/app/tripplanner.keystore
+          if [ ! -f tripplanner.keystore.enc ]; then echo "::error::Missing file tripplanner.keystore.enc"; exit 1; fi
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 100000 -in tripplanner.keystore.enc -out android/app/tripplanner.keystore -pass env:KS
       - name: Build APK
         working-directory: android
         run: |
